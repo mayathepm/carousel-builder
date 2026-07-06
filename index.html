@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carousel Template Builder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--sans); }
+  .serif { font-family: var(--serif); }
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    background: none;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 9px; }
+  input[type="color"]::-moz-color-swatch { border: none; border-radius: 9px; }
+  .slide-face { transition: opacity .35s ease, transform .35s ease; }
+  textarea, input[type="text"] { transition: border-color .15s ease, box-shadow .15s ease; }
+  textarea:focus, input[type="text"]:focus { outline: none; }
+  .field-focus:focus { box-shadow: 0 0 0 2px rgba(0,0,0,.08); }
+  .dot { transition: all .25s ease; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d4d0c4; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) {
+    .slide-face { transition: none; }
+  }
+</style>
+</head>
+<body class="bg-[#EDEAE1] text-[#2B2A26] min-h-screen">
+
+<div class="max-w-6xl mx-auto px-5 py-8 md:py-12">
+
+  <!-- Header -->
+  <header class="mb-8">
+    <p class="text-[11px] tracking-[0.3em] uppercase text-[#8A8578] mb-2">Carousel Studio</p>
+    <h1 class="serif text-3xl md:text-4xl font-semibold leading-tight">Template Builder</h1>
+    <p class="text-[#6B675C] mt-2 text-sm md:text-base max-w-lg">Set your brand colors, write your five slides, and preview the whole carousel before you publish.</p>
+  </header>
+
+  <!-- Brand config bar -->
+  <div class="bg-white rounded-2xl p-5 mb-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-[#E4E0D5]">
+    <div class="flex flex-wrap items-end gap-6">
+      <div>
+        <label class="block text-[11px] tracking-[0.15em] uppercase text-[#8A8578] mb-2">Background</label>
+        <div class="flex items-center gap-2">
+          <input type="color" id="bgColor" value="#4A5340" class="w-10 h-10 rounded-[10px]">
+          <input type="text" id="bgHex" value="#4A5340" class="w-24 text-sm font-mono border border-[#E4E0D5] rounded-lg px-2 py-1.5 field-focus">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] tracking-[0.15em] uppercase text-[#8A8578] mb-2">Text</label>
+        <div class="flex items-center gap-2">
+          <input type="color" id="textColor" value="#F2EDE0" class="w-10 h-10 rounded-[10px]">
+          <input type="text" id="textHex" value="#F2EDE0" class="w-24 text-sm font-mono border border-[#E4E0D5] rounded-lg px-2 py-1.5 field-focus">
+        </div>
+      </div>
+      <div class="flex gap-2 items-end">
+        <button data-preset="#4A5340,#F2EDE0" class="preset w-8 h-8 rounded-full border-2 border-white shadow ring-1 ring-black/5" style="background:#4A5340" title="Olive"></button>
+        <button data-preset="#9C4A2E,#F5E9DC" class="preset w-8 h-8 rounded-full border-2 border-white shadow ring-1 ring-black/5" style="background:#9C4A2E" title="Terracotta"></button>
+        <button data-preset="#2C3A3A,#E8E2D0" class="preset w-8 h-8 rounded-full border-2 border-white shadow ring-1 ring-black/5" style="background:#2C3A3A" title="Deep Teal"></button>
+        <button data-preset="#3B2E3A,#EDD9C4" class="preset w-8 h-8 rounded-full border-2 border-white shadow ring-1 ring-black/5" style="background:#3B2E3A" title="Plum"></button>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer ml-auto select-none">
+        <span class="text-sm text-[#6B675C]">Botanical accent</span>
+        <span class="relative inline-block w-11 h-6">
+          <input type="checkbox" id="botanical" checked class="peer sr-only">
+          <span class="absolute inset-0 rounded-full bg-[#D4D0C4] peer-checked:bg-[#4A5340] transition-colors"></span>
+          <span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full transition-transform peer-checked:translate-x-5"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-[1fr_460px] gap-6 items-start">
+
+    <!-- Editor panel -->
+    <div class="bg-white rounded-2xl p-5 md:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-[#E4E0D5] order-2 lg:order-1">
+      <div id="editorPanels"></div>
+    </div>
+
+    <!-- Preview panel -->
+    <div class="order-1 lg:order-2 lg:sticky lg:top-6">
+      <div class="mx-auto" style="max-width:420px">
+        <div id="stage" class="relative w-full rounded-3xl overflow-hidden shadow-lg" style="aspect-ratio:1/1">
+          <!-- slide face injected here -->
+        </div>
+
+        <!-- Nav -->
+        <div class="flex items-center justify-between mt-4">
+          <button id="prevBtn" class="w-11 h-11 rounded-full bg-white border border-[#E4E0D5] flex items-center justify-center hover:bg-[#F5F2EA] transition disabled:opacity-30 disabled:cursor-not-allowed" aria-label="Previous slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div id="dots" class="flex gap-2"></div>
+          <button id="nextBtn" class="w-11 h-11 rounded-full bg-white border border-[#E4E0D5] flex items-center justify-center hover:bg-[#F5F2EA] transition disabled:opacity-30 disabled:cursor-not-allowed" aria-label="Next slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <p class="text-center text-xs text-[#8A8578] mt-3" id="slideLabel"></p>
+
+        <div class="flex gap-2 mt-5">
+          <button id="dlOne" class="flex-1 rounded-xl bg-[#2B2A26] text-white text-sm font-medium py-3 hover:bg-black transition flex items-center justify-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            This slide
+          </button>
+          <button id="dlAll" class="flex-1 rounded-xl bg-white border border-[#E4E0D5] text-[#2B2A26] text-sm font-medium py-3 hover:bg-[#F5F2EA] transition flex items-center justify-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            All 5 slides
+          </button>
+        </div>
+        <p id="dlStatus" class="text-center text-xs text-[#8A8578] mt-2 h-4"></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const state = {
+  bg: '#4A5340',
+  text: '#F2EDE0',
+  botanical: true,
+  current: 0,
+  slides: [
+    { title: '', subtitle: '' },
+    { lesson: '' },
+    { quote: '', ref: '' },
+    { summary: '' },
+    { cta: '' }
+  ]
+};
+
+const slideMeta = [
+  { name: 'Headline', kind: 'Slide 1' },
+  { name: 'Core Lesson', kind: 'Slide 2' },
+  { name: 'Scripture', kind: 'Slide 3' },
+  { name: 'Summary', kind: 'Slide 4' },
+  { name: 'Call to Action', kind: 'Slide 5' }
+];
+
+// ---- Editor fields ----
+const editorPanel = document.getElementById('editorPanels');
+function fieldHTML(labelKind, labelName, inner) {
+  return `<div class="mb-6 last:mb-0">
+    <div class="flex items-baseline gap-2 mb-3">
+      <span class="text-[11px] tracking-[0.15em] uppercase text-[#8A8578]">${labelKind}</span>
+      <span class="serif text-lg font-medium">${labelName}</span>
+    </div>
+    ${inner}
+  </div>`;
+}
+function input(id, val, ph) {
+  return `<input type="text" data-field="${id}" value="${escapeAttr(val)}" placeholder="${ph}" class="w-full border border-[#E4E0D5] rounded-lg px-3 py-2.5 text-sm field-focus mb-2">`;
+}
+function area(id, val, ph, rows=3) {
+  return `<textarea data-field="${id}" rows="${rows}" placeholder="${ph}" class="w-full border border-[#E4E0D5] rounded-lg px-3 py-2.5 text-sm field-focus resize-none">${escapeText(val)}</textarea>`;
+}
+function escapeAttr(s){return String(s).replace(/"/g,'&quot;');}
+function escapeText(s){return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+editorPanel.innerHTML =
+  fieldHTML('Slide 1','Headline', input('s0_title', state.slides[0].title, 'Your main headline') + input('s0_subtitle', state.slides[0].subtitle, 'A short supporting subtitle')) +
+  `<hr class="border-[#EDEAE1] mb-6">` +
+  fieldHTML('Slide 2','Core Lesson', area('s1_lesson', state.slides[1].lesson, 'The single idea this carousel teaches', 4)) +
+  `<hr class="border-[#EDEAE1] mb-6">` +
+  fieldHTML('Slide 3','Scripture', area('s2_quote', state.slides[2].quote, 'The scripture or quote text', 3) + `<div class="mt-2">` + input('s2_ref', state.slides[2].ref, 'Reference \u2014 e.g. Proverbs 3:5') + `</div>`) +
+  `<hr class="border-[#EDEAE1] mb-6">` +
+  fieldHTML('Slide 4','Summary', area('s3_summary', state.slides[3].summary, 'One takeaway per line', 4)) +
+  `<hr class="border-[#EDEAE1] mb-6">` +
+  fieldHTML('Slide 5','Call to Action', area('s4_cta', state.slides[4].cta, 'What you want them to do next', 2));
+
+editorPanel.addEventListener('input', e => {
+  const f = e.target.dataset.field;
+  if (!f) return;
+  const v = e.target.value;
+  const map = {
+    s0_title:['0','title'], s0_subtitle:['0','subtitle'],
+    s1_lesson:['1','lesson'],
+    s2_quote:['2','quote'], s2_ref:['2','ref'],
+    s3_summary:['3','summary'],
+    s4_cta:['4','cta']
+  };
+  const [i,k] = map[f];
+  state.slides[+i][k] = v;
+  if (+i === state.current) render();
+});
+
+// ---- Botanical SVG ----
+function botanicalSVG(color) {
+  if (!state.botanical) return '';
+  return `<svg class="absolute pointer-events-none" style="right:-40px;bottom:-30px;width:60%;opacity:0.10" viewBox="0 0 200 200" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round">
+    <path d="M100 190 C100 130 100 80 100 30"/>
+    <path d="M100 150 C70 140 55 120 52 95 C80 100 96 120 100 150"/>
+    <path d="M100 150 C130 140 145 120 148 95 C120 100 104 120 100 150"/>
+    <path d="M100 110 C76 102 64 86 62 66 C86 72 98 88 100 110"/>
+    <path d="M100 110 C124 102 136 86 138 66 C114 72 102 88 100 110"/>
+    <path d="M100 74 C82 68 74 56 73 42 C90 46 99 58 100 74"/>
+    <path d="M100 74 C118 68 126 56 127 42 C110 46 101 58 100 74"/>
+  </svg>`;
+}
+
+// ---- Slide body builder (shared by preview + export) ----
+// forExport=true suppresses ghost placeholders so downloads never show hint text
+function buildSlideBody(index, forExport) {
+  const s = state.slides[index];
+  let body = '';
+  const t = state.text;
+  const soft = hexA(state.text, 0.72);
+  const faint = hexA(state.text, 0.5);
+  const ghost = hexA(state.text, 0.3);
+  const ph = (val, placeholder, color) => {
+    const v = String(val||'').trim();
+    if (v) return `<span style="color:${color}">${esc(val)}</span>`;
+    if (forExport) return `<span style="color:${color}"></span>`;
+    return `<span style="color:${ghost}">${esc(placeholder)}</span>`;
+  };
+  const cur = index; // local alias so branch conditions read the same
+
+  if (cur === 0) {
+    body = `<div class="relative h-full flex flex-col items-center justify-center text-center px-10">
+      <span class="serif italic text-sm mb-4" style="color:${faint}">01</span>
+      <h2 class="serif font-semibold leading-[1.05]" style="font-size:clamp(2rem,7vw,3.2rem)">${ph(s.title,'Your headline',t)}</h2>
+      <p class="mt-5 text-sm md:text-base leading-relaxed max-w-xs">${ph(s.subtitle,'A short supporting subtitle',soft)}</p>
+    </div>`;
+  } else if (cur === 1) {
+    body = `<div class="relative h-full flex flex-col justify-center px-10">
+      <span class="text-[11px] tracking-[0.25em] uppercase mb-5" style="color:${faint}">The Lesson</span>
+      <p class="serif leading-[1.25]" style="font-size:clamp(1.5rem,4.6vw,2.1rem)">${ph(s.lesson,'The single idea this carousel teaches',t)}</p>
+    </div>`;
+  } else if (cur === 2) {
+    body = `<div class="relative h-full flex flex-col justify-center px-10">
+      <span class="serif leading-none mb-2" style="color:${faint};font-size:4rem">&ldquo;</span>
+      <blockquote class="serif italic leading-[1.3] -mt-4" style="font-size:clamp(1.35rem,4.4vw,2rem)">${ph(s.quote,'The scripture or quote text',t)}</blockquote>
+      <div class="mt-6 flex items-center gap-3">
+        <span class="block h-px w-8" style="background:${faint}"></span>
+        <cite class="not-italic text-sm tracking-[0.15em] uppercase">${ph(s.ref,'Reference',soft)}</cite>
+      </div>
+    </div>`;
+  } else if (cur === 3) {
+    const pts = String(s.summary||'').split('\n').filter(x=>x.trim());
+    const items = pts.map(p=>`<li class="flex gap-3 items-start">
+      <span class="serif italic mt-0.5" style="color:${faint}">&bull;</span>
+      <span class="leading-snug" style="color:${t}">${esc(p)}</span></li>`).join('');
+    body = `<div class="relative h-full flex flex-col justify-center px-10">
+      <span class="text-[11px] tracking-[0.25em] uppercase mb-5" style="color:${faint}">In Summary</span>
+      <ul class="space-y-4 text-lg md:text-xl serif">${items||`<li style="color:${ghost}">One takeaway per line</li>`}</ul>
+    </div>`;
+  } else {
+    body = `<div class="relative h-full flex items-center justify-center px-8">
+      <div class="w-full text-center rounded-2xl px-8 py-12" style="border:1.5px solid ${hexA(state.text,0.35)}">
+        <span class="text-[11px] tracking-[0.25em] uppercase" style="color:${faint}">Your turn</span>
+        <p class="serif font-medium mt-4 leading-tight" style="font-size:clamp(1.5rem,5vw,2.2rem)">${ph(s.cta,'What you want them to do next',t)}</p>
+      </div>
+    </div>`;
+  }
+  return body;
+}
+
+// ---- Preview render ----
+function render() {
+  const stage = document.getElementById('stage');
+  stage.style.background = state.bg;
+  stage.innerHTML = `<div class="slide-face h-full w-full">${botanicalSVG(state.text)}${buildSlideBody(state.current, false)}</div>`;
+  document.getElementById('slideLabel').textContent = `${slideMeta[state.current].kind} \u00b7 ${slideMeta[state.current].name}`;
+  updateDots();
+  document.getElementById('prevBtn').disabled = state.current === 0;
+  document.getElementById('nextBtn').disabled = state.current === 4;
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hexA(hex,a){
+  const h=hex.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ---- Dots ----
+const dotsEl = document.getElementById('dots');
+function buildDots(){
+  dotsEl.innerHTML = state.slides.map((_,i)=>`<button class="dot rounded-full" data-i="${i}" style="width:8px;height:8px;background:#C9C4B6" aria-label="Go to slide ${i+1}"></button>`).join('');
+  dotsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.current=+b.dataset.i;render();});
+}
+function updateDots(){
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>{
+    if(i===state.current){d.style.background=state.bg;d.style.width='22px';}
+    else{d.style.background='#C9C4B6';d.style.width='8px';}
+  });
+}
+
+// ---- Nav ----
+document.getElementById('prevBtn').onclick=()=>{if(state.current>0){state.current--;render();}};
+document.getElementById('nextBtn').onclick=()=>{if(state.current<4){state.current++;render();}};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'&&state.current>0){state.current--;render();}
+  if(e.key==='ArrowRight'&&state.current<4){state.current++;render();}
+});
+
+// ---- Color controls ----
+function syncColor(picker, hexIn, key){
+  const p=document.getElementById(picker), h=document.getElementById(hexIn);
+  p.oninput=()=>{state[key]=p.value;h.value=p.value;render();};
+  h.oninput=()=>{if(/^#[0-9a-fA-F]{6}$/.test(h.value)){state[key]=h.value;p.value=h.value;render();}};
+}
+syncColor('bgColor','bgHex','bg');
+syncColor('textColor','textHex','text');
+
+document.querySelectorAll('.preset').forEach(btn=>{
+  btn.onclick=()=>{
+    const [bg,text]=btn.dataset.preset.split(',');
+    state.bg=bg;state.text=text;
+    document.getElementById('bgColor').value=bg;document.getElementById('bgHex').value=bg;
+    document.getElementById('textColor').value=text;document.getElementById('textHex').value=text;
+    render();
+  };
+});
+
+document.getElementById('botanical').onchange=e=>{state.botanical=e.target.checked;render();};
+
+// ---- Download / export ----
+const statusEl = document.getElementById('dlStatus');
+function setStatus(msg){ statusEl.textContent = msg; }
+
+// Render one slide into a hidden 1080x1080 node and capture it as a PNG blob
+async function slideToBlob(index){
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:1080px;height:1080px;';
+  holder.style.background = state.bg;
+  holder.innerHTML = `<div style="position:relative;width:1080px;height:1080px;overflow:hidden;">${botanicalSVG(state.text)}${buildSlideBody(index, true)}</div>`;
+  document.body.appendChild(holder);
+  // give fonts a beat to apply
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(e){} }
+  const canvas = await html2canvas(holder, { width:1080, height:1080, scale:1, backgroundColor:state.bg, logging:false });
+  document.body.removeChild(holder);
+  return new Promise(res => canvas.toBlob(res, 'image/png'));
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('dlOne').onclick = async () => {
+  setStatus('Rendering slide\u2026');
+  try {
+    const blob = await slideToBlob(state.current);
+    downloadBlob(blob, `carousel-slide-${state.current+1}.png`);
+    setStatus('Downloaded slide ' + (state.current+1));
+  } catch(e){ setStatus('Something went wrong \u2014 try again.'); }
+  setTimeout(()=>setStatus(''), 2500);
+};
+
+document.getElementById('dlAll').onclick = async () => {
+  const btn = document.getElementById('dlAll');
+  btn.disabled = true;
+  try {
+    for (let i=0;i<state.slides.length;i++){
+      setStatus(`Rendering slide ${i+1} of ${state.slides.length}\u2026`);
+      const blob = await slideToBlob(i);
+      downloadBlob(blob, `carousel-slide-${i+1}.png`);
+      await new Promise(r=>setTimeout(r, 400)); // stagger so browser saves each
+    }
+    setStatus('All 5 slides downloaded');
+  } catch(e){ setStatus('Something went wrong \u2014 try again.'); }
+  btn.disabled = false;
+  setTimeout(()=>setStatus(''), 2500);
+};
+
+// init
+buildDots();
+render();
+</script>
+</body>
+</html>
